@@ -1,0 +1,29 @@
+# Runs the factory verification on every pull request.
+# Edit the dependency installation step for your project.
+name: verify
+
+on:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+{{SETUP_STEPS}}
+      - name: Verify
+        id: verify
+        run: python3 .factory/verify.py --base origin/${{ github.base_ref }}
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-report
+          path: .factory/reports/
+
+      - name: Needs human approval
+        if: steps.verify.outputs.requires_human_approval == 'true'
+        run: echo "::notice::Protected paths changed or review is on. A human must approve this pull request."

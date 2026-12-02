@@ -1,0 +1,25 @@
+{
+  "name": "react",
+  "commands": {
+    "static": [
+      {"name": "eslint", "cmd": "npx eslint ."},
+      {"name": "prettier", "cmd": "npx prettier --check ."},
+      {"name": "tsc", "cmd": "npx tsc --noEmit"}
+    ],
+    "tests": [
+      {"name": "vitest", "cmd": "npx vitest run"}
+    ],
+    "ui": [
+      {"name": "playwright", "cmd": "npx playwright test"}
+    ]
+  },
+  "setup_commands": ["npm ci"],
+  "ci_steps": [
+    "      - uses: actions/setup-node@v4",
+    "        with:",
+    "          node-version: \"22\"",
+    "      - name: Install dependencies",
+    "        run: npm ci"
+  ],
+  "gitignore": ["node_modules/", "dist/", "playwright-report/", "test-results/"]
+}

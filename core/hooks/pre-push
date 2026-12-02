@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Block direct pushes to the base branch and run the fast verify layers.
+
+Skipping is explicit and for humans only:
+  FACTORY_ALLOW_PUSH_BASE=1   allow a push to the base branch
+  FACTORY_SKIP_HOOK_VERIFY=1  skip the verify layers
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parent))
+
+from factory_lib import load_config  # noqa: E402
+
+root = here.parent.parent
+cfg = load_config(root)
+base = cfg["base_branch"]
+
+if os.environ.get("FACTORY_ALLOW_PUSH_BASE") != "1":
+    for line in sys.stdin:
+        parts = line.split()
+        if len(parts) >= 3 and parts[2] == f"refs/heads/{base}":
+            print(f"factory: direct pushes to '{base}' are blocked. Open a pull request.")
+            sys.exit(1)
+
+layers = cfg["hooks"]["pre_push_layers"]
+if layers and os.environ.get("FACTORY_SKIP_HOOK_VERIFY") != "1":
+    result = subprocess.run(
+        [sys.executable, str(here.parent / "verify.py"), "--layers", ",".join(layers)]
+    )
+    sys.exit(result.returncode)

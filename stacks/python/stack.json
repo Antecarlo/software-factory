@@ -1,0 +1,22 @@
+{
+  "name": "python",
+  "commands": {
+    "static": [
+      {"name": "ruff format", "cmd": "ruff format --check ."},
+      {"name": "ruff lint", "cmd": "ruff check ."},
+      {"name": "pyright", "cmd": "pyright"}
+    ],
+    "tests": [
+      {"name": "pytest", "cmd": "pytest -q"}
+    ]
+  },
+  "setup_commands": [],
+  "ci_steps": [
+    "      - uses: actions/setup-python@v5",
+    "        with:",
+    "          python-version: \"3.12\"",
+    "      - name: Install dependencies",
+    "        run: echo \"TODO: install project dependencies, for example pip install -r requirements.txt\""
+  ],
+  "gitignore": [".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/"]
+}
